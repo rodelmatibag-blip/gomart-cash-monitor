@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GOMART MP — Live Cash In & Cash Out Monitor</title>
+<style>
+  :root {
+    --gold: #f5b800;
+    --gold-dark: #c99400;
+    --navy: #121c2d;
+    --royal: #1d4ed8;
+    --royal-dark: #1e3a8a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+  .header {
+    background: linear-gradient(135deg, #0b1320 0%, #172554 100%);
+    color: #fff;
+    padding: 14px 16px;
+    border-bottom: 4px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.4px;
+    margin: 0;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin: 2px 0 0 0;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pill-btn {
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill-btn.admin-on { background: #16a34a; border-color: #22c55e; }
+  .pill-btn.view-on { background: #dc2626; border-color: #f87171; }
+  .container {
+    max-width: 960px;
+    margin: 14px auto;
+    padding: 0 12px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .kpi-card.green { background: linear-gradient(135deg, #14532d, #166534); color: #fff; border: none; }
+  .kpi-card.blue { background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #fff; border: none; }
+  .kpi-card.gold { background: linear-gradient(135deg, #1e293b, #0f172a); color: #fff; border: 2px solid var(--gold); }
+  .kpi-label { font-size: 11px; font-weight: 700; opacity: 0.9; text-transform: uppercase; }
+  .kpi-val { font-size: 20px; font-weight: 800; margin: 4px 0 2px 0; }
+  .kpi-sub { font-size: 11px; opacity: 0.8; }
+
+  .section-box {
+    background: var(--card);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .section-header {
+    background: linear-gradient(90deg, var(--royal-dark), var(--royal));
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-body { padding: 14px; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 5px; position: relative; }
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .custom-select-btn {
+    width: 100%;
+    min-height: 46px;
+    background: #fffbeb;
+    border: 2px solid var(--gold-dark);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .custom-dropdown-list {
+    display: none;
+    position: relative;
+    background: #ffffff;
+    border: 2px solid var(--royal);
+    border-radius: 8px;
+    margin-top: 4px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    z-index: 100;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .custom-dropdown-list.open { display: block; }
+  .dropdown-item {
+    padding: 11px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .dropdown-item:last-child { border-bottom: none; }
+  .dropdown-item:active, .dropdown-item:hover { background: #eff6ff; }
+  .dropdown-item-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+  .dropdown-item-sub { font-size: 11px; color: #64748b; }
+
+  .input-box {
+    width: 100%;
+    height: 46px;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #fff;
+  }
+  .input-box:focus { outline: none; border-color: var(--royal); background: #f8fafc; }
+  .input-cashin { color: var(--green); }
+  .input-cashout { color: var(--red); }
+
+  .desc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .chip {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: none;
+    border-radius: 16px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip:active { background: var(--royal); color: #fff; }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn-save {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(22,163,74,0.3);
+  }
+  .btn-save:active { transform: scale(0.98); }
+  .btn-transfer {
+    background: var(--royal);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    background: #1e3a8a;
+    color: #fff;
+    text-align: left;
+    padding: 10px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .num { text-align: right; font-weight: 700; white-space: nowrap; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .total-row td {
+    background: #15803d !important;
+    color: #fff !important;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .bdo-row td {
+    background: #eff6ff !important;
+    border-top: 2px solid #93c5fd;
+  }
+
+  .audit-card {
+    background: #fffbeb;
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .audit-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #92400e;
+    margin: 0 0 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .audit-result {
+    background: #fff;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .audit-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-random {
+    background: #0f172a;
+    color: var(--gold);
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-msg {
+    background: #0084ff;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .close-btn {
+    background: #e2e8f0;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 300;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .del-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .filter-pill {
+    background: #e2e8f0;
+    border: none;
+    border-radius: 14px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .filter-pill.active { background: var(--royal); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1 class="brand-title">GOMART MP — LIVE CASH &amp; BDO MONITOR</h1>
+      <p class="brand-sub" id="syncStatusText">Offline / Local Storage Ready (v4 Touch-Dropdown)</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="pill-btn admin-on" id="modeBtn" onclick="toggleMode()">🔓 ADMIN MODE</button>
+    <button type="button" class="pill-btn" onclick="openModal('syncModal')">⚙ Sync &amp; BDO Provision</button>
+    <button type="button" class="pill-btn" onclick="sendFullSummaryMessenger()">📲 Send Full Summary</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOP KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-label">Physical Cash On Hand (6 Funds)</div>
+      <div class="kpi-val" id="kpiStoreCash">₱0.00</div>
+      <div class="kpi-sub">Pisikal na pera sa tindahan</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">BDO Bank Balance (In / Out)</div>
+      <div class="kpi-val" id="kpiBdoCash">₱0.00</div>
+      <div class="kpi-sub">Hiwalay sa physical cash audit</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-label">Total Combined Funds</div>
+      <div class="kpi-val" id="kpiTotalCombined">₱0.00</div>
+      <div class="kpi-sub">Physical Cash + BDO Bank</div>
+    </div>
+  </div>
+
+  <!-- 1. ENTRY POINT -->
+  <div class="section-box" id="entrySection">
+    <div class="section-header">
+      <span>1. ENTRY POINT — Piliin ang Pondo at I-save</span>
+      <span style="font-size:11px; color:#fde047;">AUTO BACK-TO-ZERO</span>
+    </div>
+    <div class="section-body">
+      <div class="form-grid">
+        <!-- CUSTOM TOUCH DROPDOWN FOR CATEGORY -->
+        <div class="field-group">
+          <label class="field-label">Fund / Category (I-tap para pumili)</label>
+          <button type="button" class="custom-select-btn" id="catSelectBtn" onclick="toggleDropdown('catDropdownList')">
+            <span id="selectedCatLabel">ATM &amp; Feeds Sales</span>
+            <span>▼</span>
+          </button>
+          <div class="custom-dropdown-list" id="catDropdownList">
+            <div class="dropdown-item" onclick="selectCategory('ATM & Feeds Sales')">
+              <span class="dropdown-item-title">ATM &amp; Feeds Sales</span>
+              <span class="dropdown-item-sub">Pondo para sa ATM at Feeds</span>
+            </div>
+            <div class="dropdown-item" onclick="selectCategory('Ice & Print Sales')">
+              <span class="dropdown-item-title">Ice &amp; Print Sales</span>
+              <span class="dropdown-item-sub">Pondo para sa Yelo at Printing</span>
+            </div>
+            <div class="dropdown-item" onclick="selectCategory('Savings')">
+              <span class="dropdown-item-title">Savings</span>
+              <span class="dropdown-item-sub">Nakatagong ipon ng tindahan</span>
+            </div>
+            <div class="dropdown-item" onclick="selectCategory('Grocery Sales')">
+              <span class="dropdown-item-title">Grocery Sales</span>
+              <span class="dropdown-item-sub">Paikot na puhunan at kita sa Grocery</span>
+            </div>
+            <div class="dropdown-item" onclick="selectCategory('Personal Money')">
+              <span class="dropdown-item-title">Personal Money</span>
+              <span class="dropdown-item-sub">Personal na pondo</span>
+            </div>
+            <div class="dropdown-item" onclick="selectCategory('Van Maintenance')">
+              <span class="dropdown-item-title">Van Maintenance</span>
+              <span class="dropdown-item-sub">Pondo para sa sasakyan / delivery</span>
+            </div>
+            <div class="dropdown-item" style="background:#eff6ff;" onclick="selectCategory('BDO Bank')">
+              <span class="dropdown-item-title" style="color:#1d4ed8;">🏦 BDO Bank (In / Out)</span>
+              <span class="dropdown-item-sub">Bank transfer, deposit, o withdrawal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">CASH IN (₱) — Pumasok</label>
+          <input type="number" inputmode="decimal" step="0.01" class="input-box input-cashin" id="cashInInput" value="0" onfocus="if(this.value=='0')this.value='';" onblur="if(this.value=='')this.value='0';">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">CASH OUT (₱) — Lumabas</label>
+          <input type="number" inputmode="decimal" step="0.01" class="input-box input-cashout" id="cashOutInput" value="0" onfocus="if(this.value=='0')this.value='';" onblur="if(this.value=='')this.value='0';">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Description / Detalye (Mag-type o Pumili sa Ibaba)</label>
+          <input type="text" class="input-box" id="descInput" placeholder="Hal. Dragon Payment, Plastic ng Yellow">
+          <div class="desc-chips" id="descChips"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-save" onclick="saveTransaction()">✔ I-SAVE &amp; BACK-TO-ZERO</button>
+        <button type="button" class="btn-transfer" onclick="openModal('transferModal')">⇄ Cash ↔ BDO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. LIVE CASH ON HAND DASHBOARD -->
+  <div class="section-box">
+    <div class="section-header">
+      <span>2. LIVE CASH ON HAND DASHBOARD — Auto-Compute</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nakatagong Pondo</th>
+            <th style="text-align:right;">Total Cash In</th>
+            <th style="text-align:right;">Total Cash Out</th>
+            <th style="text-align:right;">Cash On Hand</th>
+            <th>Status / Notes</th>
+          </tr>
+        </thead>
+        <tbody id="dashboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. WEEKLY RANDOM POS AUDIT + MESSENGER SEND -->
+  <div class="audit-card">
+    <div class="audit-title">
+      <span>🔍 WEEKLY RANDOM POS AUDIT (1 Category / Week)</span>
+      <span style="font-size:11px; color:#78350f;" id="lastAuditDate">Wala pang audit</span>
+    </div>
+    <div class="audit-result" id="auditBox">
+      Pindutin ang <b>"🎲 Pick Random Category"</b> para bumunot ng 1 pondo sa tindahan at i-send sa Messenger para sa spot-check ng POS.
+    </div>
+    <div class="audit-btns">
+      <button type="button" class="btn-random" onclick="pickRandomAudit()">🎲 Pick Random Category</button>
+      <button type="button" class="btn-msg" onclick="sendAuditToMessenger()">📲 Send Audit to Messenger</button>
+    </div>
+  </div>
+
+  <!-- 4. LOGBOOK HISTORY -->
+  <div class="section-box">
+    <div class="section-header">
+      <span>3. LOGBOOK HISTORY</span>
+      <span id="logCountBadge" style="font-size:11px;">0 records</span>
+    </div>
+    <div class="section-body">
+      <div class="filter-bar" id="filterBar"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date / Time</th>
+              <th>Category</th>
+              <th style="text-align:right;">Cash In</th>
+              <th style="text-align:right;">Cash Out</th>
+              <th>Description</th>
+              <th id="actionColHeader">Action</th>
+            </tr>
+          </thead>
+          <tbody id="logbookBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CASH <-> BDO TRANSFER MODAL -->
+<div class="modal-backdrop" id="transferModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <strong style="font-size:15px;">⇄ Transfer: Store Cash ↔ BDO Bank</strong>
+      <button type="button" class="close-btn" onclick="closeModal('transferModal')">✕</button>
+    </div>
+    <div class="field-group" style="margin-bottom:10px;">
+      <label class="field-label">Direksyon ng Transfer</label>
+      <select class="input-box" id="transferDir" style="font-size:14px;">
+        <option value="TO_BDO">Store Fund ➔ Deposit sa BDO Bank</option>
+        <option value="FROM_BDO">BDO Bank ➔ Withdraw papuntang Store Fund</option>
+      </select>
+    </div>
+    <div class="field-group" style="margin-bottom:10px;">
+      <label class="field-label">Aling Store Pondo ang Kasali?</label>
+      <select class="input-box" id="transferFund" style="font-size:14px;">
+        <option value="ATM & Feeds Sales">ATM &amp; Feeds Sales</option>
+        <option value="Ice & Print Sales">Ice &amp; Print Sales</option>
+        <option value="Savings">Savings</option>
+        <option value="Grocery Sales">Grocery Sales</option>
+        <option value="Personal Money">Personal Money</option>
+        <option value="Van Maintenance">Van Maintenance</option>
+      </select>
+    </div>
+    <div class="field-group" style="margin-bottom:12px;">
+      <label class="field-label">Halaga (₱)</label>
+      <input type="number" inputmode="decimal" class="input-box" id="transferAmt" placeholder="0.00">
+    </div>
+    <button type="button" class="btn-save" style="width:100%;" onclick="executeTransfer()">✔ I-SAVE ANG TRANSFER</button>
+  </div>
+</div>
+
+<!-- SYNC & BDO PROVISION MODAL -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <strong style="font-size:15px;">⚙ Cloud Sync &amp; BDO Email Provision</strong>
+      <button type="button" class="close-btn" onclick="closeModal('syncModal')">✕</button>
+    </div>
+    <p style="font-size:12px; color:#475569; margin-top:0;">
+      <b>Provision Mode:</b> Gumagana ito ngayon nang 100% offline. Kapag ready ka nang i-connect sa Google Sheets at BDO Gmail alerts, i-paste lang ang Google Apps Script Web App URL sa ibaba.
+    </p>
+    <div class="field-group" style="margin-bottom:10px;">
+      <label class="field-label">Google Apps Script Web App URL (Optional)</label>
+      <input type="text" class="input-box" id="scriptUrlInput" style="font-size:13px;" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button type="button" class="btn-save" style="flex:1; padding:10px; font-size:13px;" onclick="saveSyncSettings()">Save URL</button>
+      <button type="button" class="btn-transfer" style="flex:1; padding:10px; font-size:13px;" onclick="syncNow()">↻ Sync Now</button>
+    </div>
+    <hr style="border:none; border-top:1px solid #e2e8f0; margin:12px 0;">
+    <div class="field-label" style="margin-bottom:6px;">Local Backup &amp; Security (Admin PIN: 1234)</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" class="chip" style="padding:10px; text-align:center;" onclick="exportBackup()">⬇ Export JSON Backup</button>
+      <button type="button" class="chip" style="padding:10px; text-align:center;" onclick="document.getElementById('importFile').click()">⬆ Import JSON Backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)">
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg"></div>
+
+<script>
+  const STORE_FUNDS = [
+    { name: "ATM & Feeds Sales", note: "Pondo para sa ATM at Feeds" },
+    { name: "Ice & Print Sales", note: "Pondo para sa Yelo at Printing" },
+    { name: "Savings", note: "Nakatagong ipon ng tindahan" },
+    { name: "Grocery Sales", note: "Paikot na puhunan at kita sa Grocery" },
+    { name: "Personal Money", note: "Personal na pondo" },
+    { name: "Van Maintenance", note: "Pondo para sa sasakyan / delivery" }
+  ];
+
+  const DEFAULT_DESCS = [
+    "Dragon Payment",
+    "Plastic ng Yellow",
+    "Supplier Payment",
+    "ATM Load",
+    "Change Oil",
+    "BDO Deposit"
+  ];
+
+  let state = {
+    selectedCategory: "ATM & Feeds Sales",
+    isAdmin: true,
+    pin: "1234",
+    scriptUrl: "",
+    filterCat: "ALL",
+    lastAudit: null,
+    currentAuditText: "",
+    descriptions: [...DEFAULT_DESCS],
+    logs: []
+  };
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem("gomart_mp_v4");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = { ...state, ...parsed };
+        if (!state.descriptions || state.descriptions.length === 0) {
+          state.descriptions = [...DEFAULT_DESCS];
+        }
+      }
+    } catch (e) {}
+  }
+
+  function persistState() {
+    try {
+      localStorage.setItem("gomart_mp_v4", JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toastMsg");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
+
+  function formatPHP(num) {
+    const val = Number(num) || 0;
+    const sign = val < 0 ? "-" : "";
+    return sign + "₱" + Math.abs(val).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function getManilaTimestamp() {
+    try {
+      return new Date().toLocaleString("en-PH", {
+        timeZone: "Asia/Manila",
+        year: "numeric", month: "short", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: true
+      });
+    } catch (e) {
+      return new Date().toLocaleString();
+    }
+  }
+
+  function toggleDropdown(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle("open");
+  }
+
+  function selectCategory(catName) {
+    state.selectedCategory = catName;
+    document.getElementById("selectedCatLabel").textContent = catName === "BDO Bank" ? "🏦 BDO Bank (In / Out)" : catName;
+    document.getElementById("catDropdownList").classList.remove("open");
+    persistState();
+  }
+
+  function renderDescChips() {
+    const wrap = document.getElementById("descChips");
+    wrap.innerHTML = "";
+    state.descriptions.slice(0, 10).forEach(d => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = d;
+      btn.onclick = () => { document.getElementById("descInput").value = d; };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function saveTransaction() {
+    if (!state.isAdmin) {
+      showToast("Naka View-Only Mode. I-unlock muna ang Admin Mode.");
+      return;
+    }
+    const cat = state.selectedCategory;
+    const cashIn = parseFloat(document.getElementById("cashInInput").value) || 0;
+    const cashOut = parseFloat(document.getElementById("cashOutInput").value) || 0;
+    const desc = document.getElementById("descInput").value.trim();
+
+    if (cashIn === 0 && cashOut === 0) {
+      showToast("Maglagay muna ng halaga sa Cash In o Cash Out.");
+      return;
+    }
+
+    const entry = {
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      timestamp: getManilaTimestamp(),
+      category: cat,
+      cashIn: cashIn,
+      cashOut: cashOut,
+      desc: desc || "-"
+    };
+
+    state.logs.unshift(entry);
+    if (desc && !state.descriptions.includes(desc)) {
+      state.descriptions.unshift(desc);
+    }
+
+    // Back to zero
+    document.getElementById("cashInInput").value = "0";
+    document.getElementById("cashOutInput").value = "0";
+    document.getElementById("descInput").value = "";
+
+    persistState();
+    renderAll();
+    showToast("✔ Na-save na sa " + cat + " & Back-to-Zero!");
+    pushToCloudIfConfigured(entry);
+  }
+
+  function executeTransfer() {
+    if (!state.isAdmin) {
+      showToast("Naka View-Only Mode.");
+      return;
+    }
+    const dir = document.getElementById("transferDir").value;
+    const fund = document.getElementById("transferFund").value;
+    const amt = parseFloat(document.getElementById("transferAmt").value) || 0;
+    if (amt <= 0) {
+      showToast("Maglagay ng valid na halaga.");
+      return;
+    }
+    const ts = getManilaTimestamp();
+    if (dir === "TO_BDO") {
+      state.logs.unshift({ id: Date.now() + "_1", timestamp: ts, category: fund, cashIn: 0, cashOut: amt, desc: "Transfer to BDO Bank" });
+      state.logs.unshift({ id: Date.now() + "_2", timestamp: ts, category: "BDO Bank", cashIn: amt, cashOut: 0, desc: "Deposit from " + fund });
+    } else {
+      state.logs.unshift({ id: Date.now() + "_1", timestamp: ts, category: "BDO Bank", cashIn: 0, cashOut: amt, desc: "Withdraw to " + fund });
+      state.logs.unshift({ id: Date.now() + "_2", timestamp: ts, category: fund, cashIn: amt, cashOut: 0, desc: "Withdraw from BDO Bank" });
+    }
+    document.getElementById("transferAmt").value = "";
+    closeModal("transferModal");
+    persistState();
+    renderAll();
+    showToast("✔ Na-record ang Cash ↔ BDO Transfer!");
+  }
+
+  function deleteLog(id) {
+    if (!state.isAdmin) {
+      showToast("Naka View-Only Mode.");
+      return;
+    }
+    const entered = prompt("Ilagay ang Admin PIN para i-delete ang record (Default: 1234):");
+    if (entered !== state.pin) {
+      showToast("Mali ang Admin PIN.");
+      return;
+    }
+    state.logs = state.logs.filter(x => x.id !== id);
+    persistState();
+    renderAll();
+    showToast("Nabura na ang record.");
+  }
+
+  function computeSummary() {
+    const totals = {};
+    STORE_FUNDS.forEach(f => { totals[f.name] = { in: 0, out: 0, bal: 0 }; });
+    totals["BDO Bank"] = { in: 0, out: 0, bal: 0 };
+
+    state.logs.forEach(l => {
+      if (!totals[l.category]) totals[l.category] = { in: 0, out: 0, bal: 0 };
+      totals[l.category].in += Number(l.cashIn) || 0;
+      totals[l.category].out += Number(l.cashOut) || 0;
+      totals[l.category].bal = totals[l.category].in - totals[l.category].out;
+    });
+    return totals;
+  }
+
+  function renderDashboard() {
+    const totals = computeSummary();
+    const tbody = document.getElementById("dashboardBody");
+    tbody.innerHTML = "";
+
+    let storeIn = 0, storeOut = 0, storeBal = 0;
+
+    STORE_FUNDS.forEach(f => {
+      const t = totals[f.name];
+      storeIn += t.in;
+      storeOut += t.out;
+      storeBal += t.bal;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><b>${f.name}</b></td>
+        <td class="num pos">${formatPHP(t.in)}</td>
+        <td class="num neg">${formatPHP(t.out)}</td>
+        <td class="num ${t.bal < 0 ? 'neg' : 'pos'}">${formatPHP(t.bal)}</td>
+        <td style="font-size:11px; color:#475569;">${f.note}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const totalTr = document.createElement("tr");
+    totalTr.className = "total-row";
+    totalTr.innerHTML = `
+      <td>TOTAL PHYSICAL CASH ON HAND</td>
+      <td class="num">${formatPHP(storeIn)}</td>
+      <td class="num">${formatPHP(storeOut)}</td>
+      <td class="num">${formatPHP(storeBal)}</td>
+      <td style="font-size:11px;">Kabuuan ng 6 store funds</td>
+    `;
+    tbody.appendChild(totalTr);
+
+    const bdo = totals["BDO Bank"];
+    const bdoTr = document.createElement("tr");
+    bdoTr.className = "bdo-row";
+    bdoTr.innerHTML = `
+      <td><b style="color:#1d4ed8;">🏦 BDO Bank (In / Out)</b></td>
+      <td class="num pos">${formatPHP(bdo.in)}</td>
+      <td class="num neg">${formatPHP(bdo.out)}</td>
+      <td class="num ${bdo.bal < 0 ? 'neg' : 'pos'}">${formatPHP(bdo.bal)}</td>
+      <td style="font-size:11px; color:#1e40af;">Bank balance (Hiwalay sa POS audit)</td>
+    `;
+    tbody.appendChild(bdoTr);
+
+    document.getElementById("kpiStoreCash").textContent = formatPHP(storeBal);
+    document.getElementById("kpiBdoCash").textContent = formatPHP(bdo.bal);
+    document.getElementById("kpiTotalCombined").textContent = formatPHP(storeBal + bdo.bal);
+  }
+
+  function renderFilterBar() {
+    const bar = document.getElementById("filterBar");
+    const cats = ["ALL", ...STORE_FUNDS.map(f => f.name), "BDO Bank"];
+    bar.innerHTML = "";
+    cats.forEach(c => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-pill" + (state.filterCat === c ? " active" : "");
+      btn.textContent = c === "ALL" ? "Lahat" : c;
+      btn.onclick = () => { state.filterCat = c; renderLogbook(); renderFilterBar(); };
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderLogbook() {
+    const tbody = document.getElementById("logbookBody");
+    tbody.innerHTML = "";
+    const filtered = state.filterCat === "ALL" ? state.logs : state.logs.filter(l => l.category === state.filterCat);
+    document.getElementById("logCountBadge").textContent = filtered.length + " records";
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Wala pang naka-save na transaksyon.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach(l => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="font-size:11px; white-space:nowrap;">${l.timestamp}</td>
+        <td><b>${l.category}</b></td>
+        <td class="num pos">${l.cashIn > 0 ? formatPHP(l.cashIn) : "-"}</td>
+        <td class="num neg">${l.cashOut > 0 ? formatPHP(l.cashOut) : "-"}</td>
+        <td>${l.desc}</td>
+        <td>${state.isAdmin ? `<button type="button" class="del-btn" onclick="deleteLog('${l.id}')">Delete</button>` : "-"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function pickRandomAudit() {
+    const totals = computeSummary();
+    let pool = STORE_FUNDS.map(f => f.name);
+    if (state.lastAudit && state.lastAudit.category && pool.length > 1) {
+      pool = pool.filter(c => c !== state.lastAudit.category);
+    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    const bal = totals[chosen].bal;
+    const ts = getManilaTimestamp();
+    const recent = state.logs.filter(l => l.category === chosen).slice(0, 3);
+
+    let recentLines = recent.length > 0
+      ? recent.map(r => `• ${r.timestamp}: +${formatPHP(r.cashIn)} / -${formatPHP(r.cashOut)} (${r.desc})`).join("
+")
+      : "• Wala pang galaw sa kategoryang ito.";
+
+    const msgText =
+      `🔍 GOMART MP — WEEKLY RANDOM POS AUDIT
+` +
+      `Petsa/Oras: ${ts}
+` +
+      `Nabunot na Pondo: ${chosen}
+` +
+      `Expected Cash On Hand: ${formatPHP(bal)}
+
+` +
+      `Huling Transaksyon:
+${recentLines}
+
+` +
+      `Paki-bilang ang actual cash ng "${chosen}" sa POS at i-reply ang actual count + picture ng pera.`;
+
+    state.lastAudit = { category: chosen, timestamp: ts, expected: bal };
+    state.currentAuditText = msgText;
+    persistState();
+    renderAuditBox();
+    showToast("🎲 Nabunot: " + chosen);
+  }
+
+  function renderAuditBox() {
+    if (state.lastAudit) {
+      document.getElementById("lastAuditDate").textContent = "Huli: " + state.lastAudit.timestamp;
+      document.getElementById("auditBox").innerHTML =
+        `<b>Nabunot na Pondo:</b> <span style="color:#1d4ed8; font-size:15px;">${state.lastAudit.category}</span><br>` +
+        `<b>Expected Cash On Hand:</b> <span style="color:#15803d; font-size:15px;">${formatPHP(state.lastAudit.expected)}</span><br>` +
+        `<span style="font-size:11px; color:#64748b;">Pindutin ang "Send Audit to Messenger" para i-send sa POS group chat.</span>`;
+    }
+  }
+
+  function copyAndOpenMessenger(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    showToast("📋 Na-copy na! Binubuksan ang Messenger...");
+    const encoded = encodeURIComponent(text);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    setTimeout(() => {
+      if (isMobile) {
+        window.location.href = "fb-messenger://share/?link=" + encoded;
+        setTimeout(() => { window.open("https://m.me/", "_blank"); }, 900);
+      } else {
+        window.open("https://www.messenger.com/", "_blank");
+      }
+    }, 400);
+  }
+
+  function sendAuditToMessenger() {
+    if (!state.currentAuditText) {
+      pickRandomAudit();
+    }
+    copyAndOpenMessenger(state.currentAuditText);
+  }
+
+  function sendFullSummaryMessenger() {
+    const totals = computeSummary();
+    const ts = getManilaTimestamp();
+    let lines = STORE_FUNDS.map(f => `• ${f.name}: ${formatPHP(totals[f.name].bal)}`).join("
+");
+    let storeTotal = STORE_FUNDS.reduce((acc, f) => acc + totals[f.name].bal, 0);
+    const fullText =
+      `📊 GOMART MP — LIVE CASH SUMMARY
+` +
+      `Petsa/Oras: ${ts}
+
+` +
+      `${lines}
+
+` +
+      `💰 TOTAL STORE CASH: ${formatPHP(storeTotal)}
+` +
+      `🏦 BDO BANK BALANCE: ${formatPHP(totals["BDO Bank"].bal)}
+` +
+      `📌 COMBINED TOTAL: ${formatPHP(storeTotal + totals["BDO Bank"].bal)}`;
+    copyAndOpenMessenger(fullText);
+  }
+
+  function toggleMode() {
+    if (state.isAdmin) {
+      state.isAdmin = false;
+      persistState();
+      applyModeUI();
+      renderLogbook();
+      showToast("🔒 Naka View-Only Mode na (POS Mode).");
+    } else {
+      const entered = prompt("Ilagay ang Admin PIN para mag-unlock (Default: 1234):");
+      if (entered === state.pin) {
+        state.isAdmin = true;
+        persistState();
+        applyModeUI();
+        renderLogbook();
+        showToast("🔓 Naka Admin Mode na.");
+      } else {
+        showToast("Mali ang Admin PIN.");
+      }
+    }
+  }
+
+  function applyModeUI() {
+    const btn = document.getElementById("modeBtn");
+    const entry = document.getElementById("entrySection");
+    if (state.isAdmin) {
+      btn.className = "pill-btn admin-on";
+      btn.textContent = "🔓 ADMIN MODE";
+      entry.style.display = "block";
+    } else {
+      btn.className = "pill-btn view-on";
+      btn.textContent = "🔒 VIEW-ONLY (POS)";
+      entry.style.display = "none";
+    }
+  }
+
+  function openModal(id) {
+    if (id === "syncModal") {
+      document.getElementById("scriptUrlInput").value = state.scriptUrl || "";
+    }
+    document.getElementById(id).classList.add("open");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function saveSyncSettings() {
+    state.scriptUrl = document.getElementById("scriptUrlInput").value.trim();
+    persistState();
+    updateSyncStatusText();
+    showToast("✔ Na-save ang Sync URL.");
+  }
+
+  function updateSyncStatusText() {
+    const el = document.getElementById("syncStatusText");
+    if (state.scriptUrl) {
+      el.textContent = "Cloud Sync Connected • Ready";
+      el.style.color = "#86efac";
+    } else {
+      el.textContent = "Offline / Local Storage Ready (Provision Active)";
+      el.style.color = "#cbd5e1";
+    }
+  }
+
+  function pushToCloudIfConfigured(entry) {
+    if (!state.scriptUrl) return;
+    fetch(state.scriptUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "addLog", entry })
+    }).catch(() => {});
+  }
+
+  function syncNow() {
+    if (!state.scriptUrl) {
+      showToast("Walang naka-set na Google Script URL (Offline Mode active).");
+      return;
+    }
+    showToast("↻ Nagsi-sync sa cloud...");
+    fetch(state.scriptUrl)
+      .then(r => r.json())
+      .then(data => {
+        if (Array.isArray(data.logs)) {
+          state.logs = data.logs;
+          persistState();
+          renderAll();
+          showToast("✔ Updated mula sa Cloud!");
+        }
+      })
+      .catch(() => showToast("Hindi ma-reach ang Cloud URL."));
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "GOMART_MP_Backup_" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        state = { ...state, ...parsed };
+        persistState();
+        renderAll();
+        closeModal("syncModal");
+        showToast("✔ Na-restore ang JSON backup!");
+      } catch (err) {
+        showToast("Invalid JSON backup file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderAll() {
+    selectCategory(state.selectedCategory);
+    renderDescChips();
+    renderDashboard();
+    renderFilterBar();
+    renderLogbook();
+    renderAuditBox();
+    applyModeUI();
+    updateSyncStatusText();
+  }
+
+  loadState();
+  renderAll();
+</script>
+</body>
+</html>
